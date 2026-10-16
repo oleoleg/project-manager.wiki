@@ -26,7 +26,3 @@
 **Причина:** другой процесс слушает порт.
 
 **Решение:**
-
-```powershell
-netstat -ano | findstr ":8080"
-taskkill /F /PID <PID>
