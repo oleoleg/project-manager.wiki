@@ -30,3 +30,76 @@
 | Фронтенд | HTML + CSS + ванильный JS |
 
 ## Структура проекта
+
+```
+project-manager/
+├── cmd/
+│ ├── app/ # Служба (точка входа)
+│ │ ├── main.go
+│ │ └── assets/icon.ico
+│ └── tray/ # Трей (точка входа)
+│ ├── main.go
+│ ├── dialog_windows.go # Работа с Windows-диалогами
+│ └── assets/icon.ico
+│
+├── internal/ # Внутренние пакеты (не экспортируются)
+│ ├── config/ # Загрузка конфигурации из .env
+│ ├── db/ # Работа с БД
+│ │ ├── db.go # Подключение, миграции
+│ │ ├── users.go # Репозиторий пользователей
+│ │ ├── contracts.go # Репозиторий договоров
+│ │ ├── stages.go # Репозиторий этапов
+│ │ ├── stage_costs.go # Репозиторий затрат
+│ │ ├── acts.go # Репозиторий актов и приложений
+│ │ ├── counterparties.go # Репозиторий контрагентов
+│ │ └── migrations/ # SQL-миграции
+│ │
+│ ├── handlers/ # HTTP-обработчики
+│ │ ├── auth.go
+│ │ ├── dashboard.go
+│ │ ├── contracts.go
+│ │ ├── stages.go
+│ │ ├── acts.go
+│ │ ├── counterparties.go
+│ │ ├── admin_users.go
+│ │ └── settings.go
+│ │
+│ ├── middleware/ # Промежуточное ПО
+│ │ └── auth.go # Проверка сессии, ролей, владельца
+│ │
+│ ├── models/ # Доменные типы
+│ │ ├── user.go
+│ │ ├── contract.go
+│ │ ├── stage.go
+│ │ ├── stage_cost.go
+│ │ ├── act.go
+│ │ └── counterparty.go
+│ │
+│ └── services/ # Бизнес-логика
+│ ├── auth.go
+│ ├── session.go
+│ ├── contract.go
+│ ├── stage.go
+│ ├── stage_cost.go
+│ ├── act.go
+│ ├── counterparty.go
+│ ├── user.go
+│ └── money.go # Парсинг денежных значений
+│
+├── web/
+│ ├── templates/ # HTML-шаблоны
+│ └── static/ # CSS, JS
+│ ├── style.css
+│ ├── app.js # Форматирование денег, форматирование полей
+│ └── act_kinds.js # Словарь видов актов
+│
+├── installer/ # Inno Setup
+│ ├── setup.iss
+│ └── assets/icon.ico
+│
+├── build.bat # Сборка dist/
+├── install.bat # Установка службы
+├── uninstall.bat # Удаление службы
+├── package.bat # Сборка dist + инсталлятор
+└── README.md
+```
