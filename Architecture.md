@@ -4,7 +4,8 @@
 
 ## Общий обзор
 
-**Project Manager** — это монолитное веб-приложение на Go с встроенным HTTP-сервером. Работает как служба Windows, рядом живёт отдельный трей-процесс для управления службой.
+**Project Manager** — это монолитное веб-приложение на Go с встроенным HTTP-сервером. Работает как служба Windows. 
+Архитектура разделена на две части: **Сервер** (Служба + Трей) и **Клиент** (Агент).
 
 Схема взаимодействия:
 
@@ -12,7 +13,7 @@
 
 Плюс отдельно:
 
-Служба Windows ↔ Трей-процесс (управление через sc.exe)
+Браузер → (протокол pm-agent://) → Агент (на ПК пользователя) → Проводник Windows / Нативные программы
 
 ## Стек
 
@@ -25,84 +26,86 @@
 | Миграции | golang-migrate/migrate v4 |
 | Аутентификация | bcrypt + gorilla/sessions |
 | Служба Windows | kardianos/service |
-| Трей | energye/systray |
+| Трей / Агент | energye/systray |
 | Шаблоны | html/template (стандартная библиотека) |
 | Фронтенд | HTML + CSS + ванильный JS |
 
 ## Структура проекта
 
-```
-project-manager/
-├── cmd/
-│ ├── app/ # Служба (точка входа)
-│ │ ├── main.go
-│ │ └── assets/icon.ico
-│ └── tray/ # Трей (точка входа)
-│ ├── main.go
-│ ├── dialog_windows.go # Работа с Windows-диалогами
-│ └── assets/icon.ico
-│
-├── internal/ # Внутренние пакеты (не экспортируются)
-│ ├── config/ # Загрузка конфигурации из .env
-│ ├── db/ # Работа с БД
-│ │ ├── db.go # Подключение, миграции
-│ │ ├── users.go # Репозиторий пользователей
-│ │ ├── contracts.go # Репозиторий договоров
-│ │ ├── stages.go # Репозиторий этапов
-│ │ ├── stage_costs.go # Репозиторий затрат
-│ │ ├── acts.go # Репозиторий актов и приложений
-│ │ ├── counterparties.go # Репозиторий контрагентов
-│ │ └── migrations/ # SQL-миграции
-│ │
-│ ├── handlers/ # HTTP-обработчики
-│ │ ├── auth.go
-│ │ ├── dashboard.go
-│ │ ├── contracts.go
-│ │ ├── stages.go
-│ │ ├── acts.go
-│ │ ├── counterparties.go
-│ │ ├── admin_users.go
-│ │ └── settings.go
-│ │
-│ ├── middleware/ # Промежуточное ПО
-│ │ └── auth.go # Проверка сессии, ролей, владельца
-│ │
-│ ├── models/ # Доменные типы
-│ │ ├── user.go
-│ │ ├── contract.go
-│ │ ├── stage.go
-│ │ ├── stage_cost.go
-│ │ ├── act.go
-│ │ └── counterparty.go
-│ │
-│ └── services/ # Бизнес-логика
-│ ├── auth.go
-│ ├── session.go
-│ ├── contract.go
-│ ├── stage.go
-│ ├── stage_cost.go
-│ ├── act.go
-│ ├── counterparty.go
-│ ├── user.go
-│ └── money.go # Парсинг денежных значений
-│
-├── web/
-│ ├── templates/ # HTML-шаблоны
-│ └── static/ # CSS, JS
-│ ├── style.css
-│ ├── app.js # Форматирование денег, форматирование полей
-│ └── act_kinds.js # Словарь видов актов
-│
-├── installer/ # Inno Setup
-│ ├── setup.iss
-│ └── assets/icon.ico
-│
-├── build.bat # Сборка dist/
-├── install.bat # Установка службы
-├── uninstall.bat # Удаление службы
-├── package.bat # Сборка dist + инсталлятор
-└── README.md
-```
+    project-manager/
+    ├── cmd/
+    │   ├── app/                    # Служба (точка входа)
+    │   │   ├── main.go
+    │   │   └── assets/icon.ico
+    │   ├── tray/                   # Трей (для админа)
+    │   │   ├── main.go
+    │   │   └── assets/icon.ico
+    │   └── agent/                  # Агент (для пользователей)
+    │       ├── main.go
+    │       ├── dialog_windows.go   # Работа с Windows-диалогами
+    │       └── assets/icon.ico
+    │
+    ├── internal/                   # Внутренние пакеты (не экспортируются)
+    │   ├── config/                 # Загрузка конфигурации из .env
+    │   ├── db/                     # Работа с БД
+    │   │   ├── db.go               # Подключение, миграции
+    │   │   ├── users.go            # Репозиторий пользователей
+    │   │   ├── contracts.go        # Репозиторий договоров
+    │   │   ├── stages.go           # Репозиторий этапов
+    │   │   ├── stage_costs.go      # Репозиторий затрат
+    │   │   ├── acts.go             # Репозиторий актов и приложений
+    │   │   ├── counterparties.go   # Репозиторий контрагентов
+    │   │   └── migrations/         # SQL-миграции
+    │   │
+    │   ├── handlers/               # HTTP-обработчики
+    │   │   ├── auth.go
+    │   │   ├── dashboard.go
+    │   │   ├── contracts.go
+    │   │   ├── stages.go
+    │   │   ├── acts.go
+    │   │   ├── counterparties.go
+    │   │   ├── admin_users.go
+    │   │   └── settings.go
+    │   │
+    │   ├── middleware/             # Промежуточное ПО
+    │   │   └── auth.go             # Проверка сессии, ролей, владельца
+    │   │
+    │   ├── models/                 # Доменные типы
+    │   │   ├── user.go
+    │   │   ├── contract.go
+    │   │   ├── stage.go
+    │   │   ├── stage_cost.go
+    │   │   ├── act.go
+    │   │   └── counterparty.go
+    │   │
+    │   └── services/               # Бизнес-логика
+    │       ├── auth.go
+    │       ├── session.go
+    │       ├── contract.go
+    │       ├── stage.go
+    │       ├── stage_cost.go
+    │       ├── act.go
+    │       ├── counterparty.go
+    │       ├── user.go
+    │       └── money.go            # Парсинг денежных значений
+    │
+    ├── web/
+    │   ├── templates/              # HTML-шаблоны
+    │   └── static/                 # CSS, JS
+    │       ├── style.css
+    │       ├── app.js              # Форматирование денег, форматирование полей
+    │       └── act_kinds.js        # Словарь видов актов
+    │
+    ├── installer/                  # Inno Setup
+    │   ├── setup-server.iss        # Скрипт сборки сервера
+    │   ├── setup-agent.iss         # Скрипт сборки агента
+    │   └── assets/icon.ico
+    │
+    ├── build.bat                   # Сборка dist/
+    ├── install.bat                 # Установка службы
+    ├── uninstall.bat               # Удаление службы
+    ├── package.bat                 # Сборка dist + инсталляторы
+    └── README.md
 
 ## Слои приложения
 
@@ -110,10 +113,11 @@ project-manager/
 
 ### 1. cmd — точки входа
 
-Два бинарника:
+Три бинарника:
 
 - **cmd/app/main.go** — служба. Содержит `program` (реализация интерфейса `service.Service`), функцию `startHTTPServer` (запуск всего приложения) и `main` (управление флагами `-install`, `-remove`).
-- **cmd/tray/main.go** — трей. Управляет службой через `sc.exe`, показывает иконку в панели, обрабатывает URL-протокол `pm://`.
+- **cmd/tray/main.go** — трей. Управляет службой через `sc.exe`, показывает иконку в панели.
+- **cmd/agent/main.go** — агент. Обрабатывает URL-протокол `pm-agent://`, показывает диалоги выбора файлов и папок, открывает проводник. Не имеет доступа к БД.
 
 ### 2. handlers — HTTP-слой
 
@@ -163,12 +167,11 @@ project-manager/
 ### Миграции
 
 Лежат в `internal/db/migrations/`. Формат имени:
-```
-0001_init.up.sql
-0001_init.down.sql
-0002_xxx.up.sql
-0002_xxx.down.sql
-```
+
+    0001_init.up.sql
+    0001_init.down.sql
+    0002_xxx.up.sql
+    0002_xxx.down.sql
 
 Встраиваются в бинарник через `embed` и применяются автоматически при старте.
 
@@ -202,5 +205,4 @@ project-manager/
 
 Цепочка middleware для защищённых роутов:
 
-```Auth → RequireAuth → [RequireRole / RequireContractOwnerOrRoles] → Handler```
-
+    Auth → RequireAuth → [RequireRole / RequireContractOwnerOrRoles] → Handler
