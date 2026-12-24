@@ -11,14 +11,14 @@
 Основной вид страницы: этапы сгруппированы, под каждым — акты и приложения.
 Кнопка «+ Акт» — в строке этапа, «+ Приложение» — в строке акта.
 
-<img width="1331" height="856" alt="image" src="https://github.com/user-attachments/assets/8c65d912-61bb-4cc5-b0bb-bbab5e21a39f" />
+<img width="1039" height="653" alt="image" src="https://github.com/user-attachments/assets/dd5a74a4-ee0b-42de-854b-d77f48f0d770" />
 
 
 ## Вид «Список актов»
 
 Плоский список всех актов договора с распределением по этапам.
 
-<img width="1330" height="792" alt="image" src="https://github.com/user-attachments/assets/0eb6e7db-9980-43f3-b727-9163394d51ce" />
+<img width="1038" height="629" alt="image" src="https://github.com/user-attachments/assets/d70baf6d-595e-4ce3-8580-33f7c09690ca" />
 
 
 ## В этапах Модалка «Акты этапа»
@@ -160,7 +160,7 @@
 
 Кнопка **📄** — открывает файл через `pm://`.
 
-## Иконки в списке этапов
+## Иконки в списке этапов и актах
 
 | Иконка | Значит |
 |---|---|
