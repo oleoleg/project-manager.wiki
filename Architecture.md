@@ -92,9 +92,15 @@
     ├── web/
     │   ├── templates/              # HTML-шаблоны
     │   └── static/                 # CSS, JS
-    │       ├── style.css
-    │       ├── app.js              # Форматирование денег, форматирование полей
-    │       └── act_kinds.js        # Словарь видов актов
+    │       ├── css/
+    │       │   ├── variables.css
+    │       │   ├── base.css
+    │       │   └── acts.css
+    │       │
+    │       └── js/
+    │           ├── app.js          # глобальные скрипты, например Flash-плашки
+    │           ├── act_kinds.js    # Словарь видов актов
+    │           └── formats.js      # Форматирование денег, форматирование полей
     │
     ├── installer/                  # Inno Setup
     │   ├── setup-server.iss        # Скрипт сборки сервера
