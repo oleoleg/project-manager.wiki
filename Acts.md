@@ -25,7 +25,7 @@
 
 В списке этапов у каждого этапа есть кнопка **📎 Акты**. По клику открывается модальное окно со списком актов этого этапа.
 
-<img width="1048" height="575" alt="image" src="https://github.com/user-attachments/assets/ab333b0d-9a9b-4798-b0a4-70773edda4a8" />
+<img width="1040" height="605" alt="image" src="https://github.com/user-attachments/assets/d19b72f4-a358-4f27-a988-968c5334d113" />
 
 
 ### Шапка модалки
